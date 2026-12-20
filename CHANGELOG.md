@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0
+
+- Third Lovelace card: Online Radio, with audio device selection and status, transport and volume controls.
+- Supports Wi-Fi, Ethernet and bridged Bluetooth audio players exposed as Home Assistant media-player entities.
+- Radio Playlists, Verified Radio Streams, Radio Browser and custom M3U catalogs, with country/genre lists, logos, bulk and individual import, favorites and search.
+- Localized UI (EN/RU/FR/DE), capability-aware controls, and new catalog/editor/service tests.
+
 ## 0.2.0
 
 - Channel catalog with IPTV-org and Free-TV sources, custom playlist URLs and local M3U/M3U8 import.

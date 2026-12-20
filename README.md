@@ -1,6 +1,6 @@
 # TV Box & IPTV Card
 
-Two independent Lovelace cards for controlling a compatible TV box and launching your own online TV streams. One JavaScript resource, no third-party Lovelace card dependencies. Works with Home Assistant's Android TV Remote integration and any other remote/media-player integration supporting the configured actions.
+Three independent Lovelace cards for controlling a compatible TV box, launching online TV streams and controlling audio devices with internet radio. One JavaScript resource, no third-party Lovelace card dependencies. Works with Home Assistant's Android TV Remote integration and any other remote/media-player integration supporting the configured actions.
 
 ## Installation
 
@@ -10,7 +10,7 @@ Two independent Lovelace cards for controlling a compatible TV box and launching
 
 ## Add the cards
 
-In the dashboard card picker, select **TV Box Remote** or **IPTV Channels**. The visual editor supports devices, channel names/logos/URLs, app shortcuts, language and display options. Advanced options can be set using the YAML editor.
+In the dashboard card picker, select **TV Box Remote**, **IPTV Channels** or **Online Radio**. The visual editor supports devices, channel names/logos/URLs, app shortcuts, language and display options. Advanced options can be set using the YAML editor.
 
 ### TV Box Remote
 
@@ -76,6 +76,53 @@ show_country_filter: true
 
 Each imported channel can include `country`, `tvg_id`, `group`, and `logo`. RTMP, RTSP and SRT URLs are retained in addition to HTTP(S), but actual playback depends on the selected media player or script. Some streams require custom headers; these are marked in the catalog, but headers are not passed to the existing playback actions. Channel availability, rights and playback compatibility vary; use only streams you are entitled to watch.
 
+### Online Radio / audio devices
+
+Add **Online Radio** (`custom:online-radio-card`) to control speakers, receivers and other Home Assistant media players, even if you do not use radio.
+
+```yaml
+type: custom:online-radio-card
+title: Online Radio
+columns: 4
+devices:
+  - name: Living room Wi-Fi speaker
+    media_player: media_player.living_room_speaker
+  - name: LAN receiver
+    media_player: media_player.receiver
+  - name: Bluetooth speaker (via HA bridge)
+    media_player: media_player.bluetooth_speaker
+channels: []
+```
+
+Replace the example entity IDs with existing entities from your Home Assistant installation. Wi-Fi and Ethernet speakers (Cast, Sonos, DLNA, Music Assistant, etc.) work through their respective media-player integrations. A Bluetooth speaker needs a compatible host or bridge exposing a `media_player` entity; this card does not pair speakers or implement Bluetooth audio transport. Supported controls depend on the integration and its reported `supported_features`.
+
+The card displays the selected device's state, media title and artist when available, and provides power, play, pause, stop, mute, volume up/down and an adjustable volume slider. It sends streams to the selected device, not to the dashboard's browser. The direct audio media type defaults to `audio/mpeg` (or an inferred audio MIME type for a catalog entry with codec metadata). Override it with `media_type` for the device or `type` for an individual station if needed.
+
+**Radio station catalog:** in the visual editor select a source and click **Load catalog**.
+
+- [Radio Playlists](https://github.com/AlonDrilich/radio-playlists): choose a country or genre playlist.
+- [Verified Radio Streams](https://github.com/eyalev/verified-radio-streams): choose a country from its JSON index.
+- [Radio Browser](https://www.radio-browser.info/): choose a country and load stations directly from its public API.
+- Custom playlist: enter an M3U/M3U8 URL or import a local file.
+
+Choose a list and click **Load stations**; add individual streams or all stations in the selected list/country/genre. Search does not restrict bulk import. Country and genre filters use whatever metadata the source provides: not every source supplies both, and logos are displayed when provided. Mark saved stations as favorites in the editor and use **Favorites only** in the card. Only selected stations are saved in your dashboard. Sources are fetched on demand; if an external API is down or blocks CORS, import a local M3U instead. No external stream is guaranteed to work on every audio device.
+
+```yaml
+# Optional radio settings
+catalog_source: radio_playlists # verified_radio, radio_browser, or custom
+show_controls: true
+show_genre_filter: true
+show_country_filter: true
+show_url: true
+# Example of adding a station manually
+channels:
+  - name: My favorite station
+    url: https://example.com/radio.mp3
+    country: LU
+    genre: Jazz
+    favorite: true
+```
+
 ### Synchronize the device selector
 
 For independent cards without a helper, each retains its own selection while mounted. To synchronize them, create an input select helper with options exactly matching the `devices[].name` values (for example `Living room` and `Bedroom`). Configure the **same** selector and devices list on both cards:
@@ -110,16 +157,18 @@ The call provides `url`, `player` (the selected device's configured `media_playe
 | `playback` | `direct` | `direct` or `script` |
 | `script` | none | Script entity ID for script playback |
 | `media_type` | `url` | Default media content type |
-| `show_url` | `true` | Remote only: show URL field |
+| `show_url` | `true` | Remote and radio: show URL field |
 | `hold_mode` | `hold` | Remote only: `hold` (hold_secs=.6) or `repeat` (3 repetitions) |
 | `keys` | built-in Android commands | Remote only: YAML mapping of individual button commands |
 | `apps` | `[]` | Remote only: list of `name`, `activity` |
-| `columns` | `5` | IPTV only: 1–10 |
-| `channels` | `[]` | IPTV only: list of `name`, `url`, optional `logo`, `type`, `show_name` |
-| `show_names` | `true` | IPTV only: show titles under logos; text-only channels always show titles |
-| `show_search` | `true` | IPTV only: search channel names |
-| `show_country_filter` | `true` | IPTV only: filter saved channels by country |
-| `catalog_source` | `iptv_org` | IPTV catalog: `iptv_org`, `free_tv`, or `custom` |
+| `columns` | `5` | IPTV and radio: 1–10 |
+| `channels` | `[]` | IPTV and radio: list of `name`, `url`, optional `logo`, `type`, `show_name` |
+| `show_names` | `true` | IPTV and radio: show titles under logos; text-only channels always show titles |
+| `show_search` | `true` | IPTV and radio: search names |
+| `show_country_filter` | `true` | IPTV and radio: filter saved channels by country |
+| `catalog_source` | `iptv_org` / `radio_playlists` | IPTV: `iptv_org`, `free_tv`, `custom`; radio: `radio_playlists`, `verified_radio`, `radio_browser`, `custom` |
+| `show_controls` | `true` | Radio only: audio device controls |
+| `show_genre_filter` | `true` | Radio only: show genre filter when metadata is present |
 | `playlist_url` | none | Custom playlist URL or local path |
 
 Each device can override `power_command`, `keys` and `media_type` (direct playback only). Key IDs are `power`, `play`, `mute`, `menu`, `back`, `up`, `home`, `left`, `ok`, `right`, `volume_down`, `down`, `volume_up`.
