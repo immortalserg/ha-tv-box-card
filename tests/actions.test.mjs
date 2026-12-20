@@ -1,0 +1,13 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+globalThis.HTMLElement=class{};
+globalThis.customElements={get:()=>null,define:()=>{}};
+globalThis.window={};
+const {normalize,selectedDevice,remoteAction,playbackAction,mediaURL}=await import('../ha-tv-box-card.js');
+const device={name:'TV',remote:'remote.tv',media_player:'media_player.tv'};
+const other={name:'Other',remote:'remote.other',media_player:'media_player.other'};
+test('safe default selection and no fallback when shared helper mismatches',()=>{const c=normalize({devices:[device,other],selector:'input_select.tv'});assert.equal(selectedDevice(c,{states:{'input_select.tv':{state:'Other'}}}).name,'Other');assert.equal(selectedDevice(c,{states:{'input_select.tv':{state:'invalid'}}}),null);assert.equal(selectedDevice(normalize({devices:[device,other]}),{},'Other').name,'Other');});
+test('remote taps and long presses route to selected device',()=>{assert.deepEqual(remoteAction(other,'up',false,{}),['remote','send_command',{entity_id:'remote.other',command:'DPAD_UP'}]);assert.equal(remoteAction(device,'ok',true,{})[2].hold_secs,.6);assert.equal(remoteAction(device,'down',true,{hold_mode:'repeat'})[2].num_repeats,3);assert.equal(remoteAction({...device,power_command:'MENU'},'power',false,{})[2].command,'MENU');assert.throws(()=>remoteAction({},'up',false,{}),/noRemote/);});
+test('direct playback and existing script',()=>{const channel={url:'https://example.com/live.m3u8'};assert.deepEqual(playbackAction(normalize({}),device,channel),['media_player','play_media',{entity_id:'media_player.tv',media_content_id:channel.url,media_content_type:'url'}]);assert.deepEqual(playbackAction(normalize({playback:'script',script:'script.play'}),other,channel),['script','play',{url:channel.url,player:'media_player.other',type:'url'}]);assert.equal(playbackAction(normalize({}),device,{...channel,type:'video'})[2].media_content_type,'video');});
+test('reject invalid media URLs and missing playback targets',()=>{for(const url of ['javascript:alert(1)','file:///etc/passwd','https://',''])assert.equal(mediaURL(url),false);assert.equal(mediaURL('media-source://radio_browser/test'),true);assert.throws(()=>playbackAction(normalize({}),device,{url:'javascript:alert(1)'}),/invalidURL/);assert.throws(()=>playbackAction(normalize({}),{},{url:'http://example.com'}),/noPlayback/);});
+test('config validates unique names and defaults',()=>{assert.throws(()=>normalize({devices:[device,device]}),/unique/);const c=normalize({devices:[{},device],columns:100,show_names:false});assert.equal(c.devices.length,1);assert.equal(c.columns,10);assert.equal(c.show_names,false);});

@@ -1,0 +1,27 @@
+type: vertical-stack
+cards:
+  - type: custom:tv-box-remote-card
+    selector: input_select.tv_player
+    devices:
+      - name: Living room
+        remote: remote.living_room_tv
+        media_player: media_player.living_room_cast
+        status_entity: media_player.living_room_tv
+      - name: Bedroom
+        remote: remote.bedroom_tv
+        media_player: media_player.bedroom_cast
+  - type: custom:iptv-channels-card
+    selector: input_select.tv_player
+    show_selector: false
+    columns: 5
+    devices:
+      - name: Living room
+        remote: remote.living_room_tv
+        media_player: media_player.living_room_cast
+      - name: Bedroom
+        remote: remote.bedroom_tv
+        media_player: media_player.bedroom_cast
+    channels:
+      - name: Example channel
+        url: https://example.com/live.m3u8
+        logo: /local/icons/example.png
