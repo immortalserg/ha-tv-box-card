@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.0
+
+- Channel catalog with IPTV-org and Free-TV sources, custom playlist URLs and local M3U/M3U8 import.
+- Select channels by country, import all or one, automatically use playlist logos and avoid duplicates.
+- Country filters and pagination for large catalogs and saved channel grids.
+- Localized country names and controls in all four existing languages.
+- Preserve supported stream URLs including RTMP/RTSP/SRT; flag streams requiring custom headers.
+
 ## 0.1.0
 
 - Initial TV Box Remote and IPTV Channels custom cards.
