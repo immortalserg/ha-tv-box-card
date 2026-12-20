@@ -58,3 +58,57 @@ test('radio editor loads country index and M3U list, adds station and bulk adds 
  const station=e.shadowRoot.find(n=>n.tagName==='section'&&n.children[0].textContent==='Radio stations');const favorite=station.find(n=>n.type==='checkbox');favorite.checked=true;favorite.fire('change');assert.equal(saved.channels[0].favorite,true);
  }finally{globalThis.fetch=prev;}
 });
+
+test('all supported locales have complete dictionaries and render all three cards and their editors',async()=>{
+ const {WORDS,LANGUAGES,languageFor,languageOptions}=await import('../ha-tv-box-card.js');
+ const keys=Object.keys(WORDS.en).sort();
+ assert.equal(Object.keys(LANGUAGES).length,16);
+ assert.deepEqual(Object.keys(WORDS).sort(),Object.keys(LANGUAGES).sort());
+ for(const lang of Object.keys(LANGUAGES)){
+   assert.deepEqual(Object.keys(WORDS[lang]).sort(),keys,lang);
+   assert.ok(keys.every(key=>typeof WORDS[lang][key]==='string'&&WORDS[lang][key].trim()),lang);
+   assert.equal(languageFor({language:'auto'},{language:lang+'-XX'}),lang);
+   for(const [type,title] of [['tv-box-remote-card','remote'],['iptv-channels-card','iptv'],['online-radio-card','radio']]){
+     const card=document.createElement(type);
+     card.setConfig({language:lang,devices,channels:[{name:'News',url:'https://example.com/news',country:'LU',genre:'Jazz'}]});
+     card.hass={language:'en',states};
+     assert.equal(card.shadowRoot.find(n=>n.tagName==='h2').textContent,WORDS[lang][title]);
+     assert.equal(card.shadowRoot.find(n=>n.tagName==='ha-card').dir,lang==='ar'?'rtl':'ltr');
+     const editor=document.createElement('ha-tv-box-card-editor');editor.setConfig({type:'custom:'+type,devices,language:lang});editor.hass={language:'en',states};
+     const select=editor.shadowRoot.find(n=>n.tagName==='select'&&n.children.some(o=>o.value==='auto'));
+     assert.equal(select.children.length,17);
+     assert.equal(select.value,lang);
+     assert.equal(editor.shadowRoot.find(n=>n.className==='editor').dir,lang==='ar'?'rtl':'ltr');
+     assert.ok(editor.shadowRoot.find(n=>n.textContent===WORDS[lang].language));
+   }
+ }
+ assert.equal(languageFor({}, {locale:{language:'pt-BR'}}),'pt');
+ assert.equal(languageFor({language:'ES_mx'},{language:'en'}),'es');
+ assert.equal(languageFor({language:'xx'},{language:'ru'}),'en');
+ assert.equal(languageFor({language:'constructor'},{}),'en');
+ assert.equal(languageOptions(WORDS.it)[0][1],'Automatica');
+});
+
+test('automatic and explicit language switching relocalizes status, catalog notices and new entry names',async()=>{
+ const {WORDS}=await import('../ha-tv-box-card.js');
+ const card=document.createElement('online-radio-card');
+ card.setConfig({devices,language:'auto',channels:[{name:'My Radio',url:'https://example.com/radio',country:'IT'}]});
+ card.hass={language:'en',states};assert.equal(card._statusText.textContent,'On');
+ card.hass={language:'it-IT',states};assert.equal(card.shadowRoot.find(n=>n.tagName==='h2').textContent,WORDS.it.radio);assert.equal(card._statusText.textContent,WORDS.it.state_on);
+ assert.ok(card.shadowRoot.find(n=>n['aria-label']===WORDS.it.country));
+ card.setConfig({devices,language:'ar',channels:[]});
+ assert.ok(card.shadowRoot.find(n=>n.textContent===WORDS.ar.noStations));
+ const remote=document.createElement('tv-box-remote-card');remote.setConfig({language:'ar',devices});remote.hass={language:'en',states};
+ assert.equal(remote.shadowRoot.find(n=>n.className==='keys').dir,'ltr');
+ const e=document.createElement('ha-tv-box-card-editor');
+ e.setConfig({type:'custom:online-radio-card',devices:[],channels:[],language:'auto'});e.hass={language:'en',states};
+ e._catalogNotice='loading';e._draw();
+ assert.ok(e.shadowRoot.find(n=>n.textContent===WORDS.en.loading));
+ e.hass={language:'uk-UA',states};
+ assert.ok(e.shadowRoot.find(n=>n.textContent===WORDS.uk.loading));
+ let saved;e.addEventListener('config-changed',ev=>{saved=ev.detail.config;});
+ e.shadowRoot.find(n=>n.tagName==='section'&&n.children[0].textContent===WORDS.uk.devices).find(n=>n.className==='add').fire('click');
+ assert.equal(saved.devices[0].name,WORDS.uk.speaker+' 1');
+ const menu=e.shadowRoot.find(n=>n.tagName==='select'&&n.children.some(o=>o.value==='auto'));
+ menu.value='fr';menu.fire('change');assert.equal(saved.language,'fr');assert.ok(e.shadowRoot.find(n=>n.textContent===WORDS.fr.loading));
+});

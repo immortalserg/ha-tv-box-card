@@ -144,12 +144,29 @@ script: script.play
 
 The call provides `url`, `player` (the selected device's configured `media_player` entity), and `type` (channel-specific, then card `media_type`, otherwise `url`). The script must exist and support those parameters. No script is created automatically.
 
+## Languages
+
+All three cards and their visual editors support 16 languages offline. Select **Language → Automatic** (the default) to follow Home Assistant, or choose a language independently for each card.
+
+| Code | Language | Code | Language |
+|---|---|---|---|
+| `en` | English | `ar` | العربية |
+| `de` | Deutsch | `zh` | 简体中文 |
+| `es` | Español | `ja` | 日本語 |
+| `fr` | Français | `ko` | 한국어 |
+| `it` | Italiano | `lb` | Lëtzebuergesch |
+| `nl` | Nederlands | `pt` | Português |
+| `pl` | Polski | `tr` | Türkçe |
+| `ru` | Русский | `uk` | Українська |
+
+Regional variants such as `pt-BR` or `es-MX` use the matching base language. Unsupported languages fall back to English. Arabic uses right-to-left layout, while the TV remote directional buttons retain their physical positions. Device and station names and imported genre names remain unchanged; country names are localized using the browser's locale data. The card-picker names are stable English names.
+
 ## Configuration
 
 | Option | Default | Description |
 |---|---|---|
 | `title` | localized title | Heading |
-| `language` | `auto` | `auto`, `en`, `ru`, `fr`, `de` |
+| `language` | `auto` | Automatically follow Home Assistant or select one of the 16 supported languages |
 | `devices` | `[]` | Named list of `remote`, `media_player`, optional `status_entity` entities |
 | `selector` | none | Optional shared `input_select.*` |
 | `show_selector` | `true` | Device selector |

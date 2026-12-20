@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.0
+
+- Full UI and visual editor translation for 16 languages (English, Russian, French, German, Spanish, Italian, Portuguese, Dutch, Polish, Ukrainian, Turkish, Arabic, Simplified Chinese, Japanese, Korean, Luxembourgish).
+- Automatic Home Assistant locale detection, regional locale fallback and manual per-card language selection.
+- Localized playback status, radio station labels, import feedback, default item names and country names.
+- Right-to-left Arabic layout with fixed physical remote navigation directions.
+- Automated translation completeness and locale-switching tests.
+
 ## 0.3.0
 
 - Third Lovelace card: Online Radio, with audio device selection and status, transport and volume controls.

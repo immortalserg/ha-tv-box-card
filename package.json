@@ -1,6 +1,6 @@
 {
   "name": "ha-tv-box-card",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
   "scripts": {"test": "node --test tests/*.test.mjs", "check": "node --check ha-tv-box-card.js"}
